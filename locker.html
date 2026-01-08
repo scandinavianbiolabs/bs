@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brawl Stars Verification</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap');
+
+        body {
+            margin: 0; padding: 0; background: rgba(0, 0, 0, 0.9);
+            display: flex; align-items: center; justify-content: center;
+            height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #xfMODALCONTENT {
+            background-color: #2c68df; border: 4px solid #f8d44c; border-radius: 20px;
+            width: 90%; max-width: 420px; padding: 25px; text-align: center;
+            box-shadow: 0 0 50px rgba(0,0,0,0.9); color: white; position: relative;
+        }
+
+        .mini-logo { width: 100px; margin-bottom: 10px; }
+        h1 {
+            font-family: 'Luckiest Guy', cursive; color: #f8d44c;
+            text-transform: uppercase; font-size: 26px; margin: 0 0 10px 0;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        /* ستايل الأزرار 3D */
+        .offer-item, .understand-btn {
+            display: flex; align-items: center;
+            background: linear-gradient(to bottom, #fde61d 0%, #f7ba00 100%);
+            border-bottom: 5px solid #b38600; border-radius: 12px;
+            margin-bottom: 12px; padding: 12px; text-decoration: none;
+            color: #4e2b0a; transition: all 0.1s ease; cursor: pointer;
+        }
+        .offer-item:hover, .understand-btn:hover { background: #fde61d; transform: scale(1.02); }
+        .offer-item:active, .understand-btn:active { transform: scale(0.98); border-bottom-width: 2px; }
+
+        .offer-icon { width: 45px; height: 45px; border-radius: 8px; margin-right: 12px; border: 2px solid rgba(0,0,0,0.1); }
+        .offer-anchor { font-family: 'Luckiest Guy', cursive; font-size: 15px; text-transform: uppercase; flex: 1; text-align: left; }
+
+        /* ستايل صفحة الشرح (Instructions) */
+        #step2 { display: none; }
+        .instruction-box { background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .conversion-text { font-size: 20px; color: #fde61d; font-weight: bold; text-transform: uppercase; display: block; margin: 10px 0; }
+
+        .verification-icon { display: inline-block; font-size: 28px; animation: spin 2s linear infinite; margin-top: 10px; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .waiting { color: rgba(255,255,255,0.6); font-family: monospace; text-transform: uppercase; font-size: 10px; letter-spacing: 4px; }
+    </style>
+</head>
+<body>
+
+    <div id="xfMODALCONTENT">
+        <img src="https://link.brawlstars.com/images/game/logo.svg" alt="Brawl Stars" class="mini-logo">
+        
+        <div id="step1">
+            <h1>Human Verification</h1>
+            <p style="font-size: 13px; margin-bottom: 20px;">Complete One of the Verification method down below, To Prove that you are a Human & not a BOT..</p>
+            <div id="offerContainer">
+                <div style="color: #f8d44c;">Loading offers...</div>
+            </div>
+        </div>
+
+        <div id="step2">
+            <h1>Verification Step</h1>
+            <div class="instruction-box">
+                <p style="font-size: 14px; margin: 0;">To verify your session, you must:</p>
+                <span id="targetConversion" class="conversion-text">Loading...</span>
+                <p style="font-size: 12px; opacity: 0.8;">After clicking the button, follow the instruction exactly to receive your reward.</p>
+            </div>
+            <div id="finalBtnContainer"></div>
+        </div>
+
+        <div class="verification-icon">🔄</div>
+        <p id="waitingText" class="waiting">Waiting</p>
+    </div>
+
+    <script type="text/javascript">
+        var currentOfferUrl = "";
+
+        $(function() {
+            const userID = "609703"; 
+            const apiKey = "c8a11c510097ee9231544cc8d723c091";
+            const feedURL = `https://d2xohqmdyl2cj3.cloudfront.net/public/offers/feed.php?user_id=${userID}&api_key=${apiKey}&callback=?`;
+
+            $.getJSON(feedURL, function(offers) {
+                var html = '';
+                var selected = offers.splice(0, 2);
+                
+                if(selected.length > 0) {
+                    $("#offerContainer").html(""); 
+                    $.each(selected, function(key, offer) {
+                        var icon = offer.network_icon ? offer.network_icon : "https://link.brawlstars.com/favicon.ico";
+                        
+                        // عند الضغط، يتم عرض الشرح عوض الذهاب للرابط
+                        html += `
+                            <div class="offer-item" onclick="showInstructions('${offer.url}', '${offer.conversion}')">
+                                <img src="${icon}" class="offer-icon">
+                                <span class="offer-anchor">${offer.anchor}</span>
+                            </div>`;
+                    });
+                    $("#offerContainer").append(html);
+                }
+            });
+
+            // تحريك النقاط
+            let dots = 0;
+            setInterval(() => { dots = (dots + 1) % 4; $("#waitingText").text("Waiting" + ".".repeat(dots)); }, 600);
+        });
+
+        // دالة لإظهار الشرح
+        function showInstructions(url, conversion) {
+            currentOfferUrl = url;
+            $("#targetConversion").text(conversion);
+            $("#finalBtnContainer").html(`<div class="understand-btn" onclick="goToOffer()"><span style="width:100%; text-align:center; font-family:'Luckiest Guy'">I Understand</span></div>`);
+            
+            $("#step1").fadeOut(300, function() {
+                $("#step2").fadeIn(300);
+            });
+        }
+
+        // دالة للذهاب للعرض الحقيقي
+        function goToOffer() {
+            window.open(currentOfferUrl, '_blank');
+            startCheck(); // نبدأ التأكد من الإكمال
+        }
+
+        function startCheck() {
+            setInterval(function() {
+                $.getJSON("https://d2xohqmdyl2cj3.cloudfront.net/public/external/check2.php?testing=0&callback=?", function(leads) {
+                    if (leads.length > 0) {
+                        window.location.href = "https://link.brawlstars.com/en/?action=voucher&code=REWARD_SUCCESS";
+                    }
+                });
+            }, 10000);
+        }
+    </script>
+</body>
+</html>
